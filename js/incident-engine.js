@@ -92,42 +92,95 @@ function renderQuestion(incident, node) {
   app.querySelectorAll("[data-option]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       const chosen = node.options[btn.dataset.option];
+      incidentPath.push({ q: node.text, a: chosen.label });
       renderNode(incident, chosen.next);
     });
   });
   document.getElementById("btn-back-list").addEventListener("click", renderIncidentPage);
 }
 
-function renderList(items) {
-  let out = "<ul>";
+function renderIconList(items, icon) {
+  let out = '<ul class="icon-list">';
   items.forEach(function (item) {
-    out += "<li>" + item + "</li>";
+    out += "<li><span>" + icon + "</span> " + item + "</li>";
   });
   return out + "</ul>";
 }
 
 function renderOutcome(incident, node) {
-  let html = "";
+  const levels = {
+    low:    { icon: "🟢", label: "Low severity",    note: "Report it, but this is not an emergency." },
+    medium: { icon: "🟠", label: "Medium severity", note: "Act now and report as soon as you can." },
+    high:   { icon: "🔴", label: "High severity",   note: "Act immediately. Every minute counts." }
+  };
+  const sev = levels[node.severity] ? node.severity : "low";
+  const info = levels[sev];
+
+  // Severity banner
+  let html =
+    '<div class="out-hero sev-' + sev + '">' +
+      '<div class="out-hero-icon">' + info.icon + "</div>" +
+      "<div>" +
+        '<span class="sev-pill">' + info.label + "</span>" +
+        "<h2>" + node.classification + "</h2>" +
+        "<p>" + info.note + "</p>" +
+      "</div>" +
+    "</div>";
 
   if (node.escalate) {
     html +=
-      '<div class="card" style="border-color: var(--danger);">' +
-      '<strong style="color: var(--danger);">Escalate immediately:</strong> ' +
-      "contact the authorised security team now." +
-      "</div>";
+      '<div class="escalate-strip">🚨 <strong>Escalate immediately:</strong> ' +
+      "contact the authorised security team now.</div>";
   }
 
+  // Your path (flow diagram of the answers given)
+  if (incidentPath.length > 0) {
+    html += '<div class="card"><h3>🧭 Your path</h3><div class="path-flow">';
+    incidentPath.forEach(function (step) {
+      html +=
+        '<div class="path-step"><small>' + step.q + "</small>" +
+        "<strong>" + step.a + "</strong></div>" +
+        '<div class="path-arrow">➜</div>';
+    });
+    html +=
+      '<div class="path-step path-end"><small>Result</small>' +
+      "<strong>" + node.classification + "</strong></div>" +
+      "</div></div>";
+  }
+
+  // Immediate actions as a numbered flowchart
+  html += '<div class="card"><h3>⚡ Do this first</h3><div class="flow">';
+  node.immediateActions.forEach(function (action, i) {
+    html +=
+      '<div class="flow-step"><span class="flow-num">' + (i + 1) + "</span>" +
+      "<p>" + action + "</p></div>";
+    if (i < node.immediateActions.length - 1) {
+      html += '<div class="flow-arrow">⬇</div>';
+    }
+  });
+  html += "</div></div>";
+
+  // Do and Don't side by side
   html +=
-    '<div class="card">' +
-    "<h2>" + node.classification + "</h2>" +
-    "<p><strong>Severity:</strong> " + node.severity + "</p>" +
-    "<h3>Immediate actions</h3>" + renderList(node.immediateActions) +
-    "<h3>Do</h3>" + renderList(node.dos) +
-    "<h3>Don't</h3>" + renderList(node.donts) +
-    "<h3>Prepare these details for reporting</h3>" + renderList(node.reportChecklist) +
+    '<div class="two-col">' +
+      '<div class="do-card"><h3>✅ Do</h3>' + renderIconList(node.dos, "✔") + "</div>" +
+      '<div class="dont-card"><h3>🚫 Don\'t</h3>' + renderIconList(node.donts, "✖") + "</div>" +
     "</div>";
 
-  html += '<p>';
+  // Reporting checklist with tick boxes
+  html +=
+    '<div class="card"><h3>📋 Get these ready before you report</h3>' +
+    "<p>Tick each one as you note it down.</p>";
+  node.reportChecklist.forEach(function (item) {
+    html += '<label class="check-item"><input type="checkbox" class="rc"> <span>' + item + "</span></label>";
+  });
+  html +=
+    '<div class="check-progress"><div class="check-bar" id="check-bar"></div></div>' +
+    '<small id="check-count">0 of ' + node.reportChecklist.length + " ready</small>" +
+    "</div>";
+
+  // Buttons
+  html += "<p>";
   if (node.playbookId) {
     html += '<button class="btn" id="btn-playbook">View full playbook</button> ';
   }
@@ -138,6 +191,16 @@ function renderOutcome(incident, node) {
 
   app.innerHTML = html;
 
+  // Checklist progress bar
+  const boxes = app.querySelectorAll(".rc");
+  boxes.forEach(function (box) {
+    box.addEventListener("change", function () {
+      const done = app.querySelectorAll(".rc:checked").length;
+      document.getElementById("check-bar").style.width = (done / boxes.length * 100) + "%";
+      document.getElementById("check-count").textContent = done + " of " + boxes.length + " ready";
+    });
+  });
+
   if (node.playbookId) {
     document.getElementById("btn-playbook").addEventListener("click", function () {
       showPage("playbooks");
@@ -145,6 +208,7 @@ function renderOutcome(incident, node) {
     });
   }
   document.getElementById("btn-restart").addEventListener("click", function () {
+    incidentPath = [];
     renderNode(incident, incident.startNode);
   });
   document.getElementById("btn-back-list").addEventListener("click", renderIncidentPage);
