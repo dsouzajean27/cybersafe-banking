@@ -8,24 +8,54 @@
 </head>
 <body>
 
-  <header id="app-header">
-    <h1>Jean CyberSafe Banking</h1>
-    <nav id="main-nav">
-      <button data-page="dashboard">Dashboard</button>
-      <button data-page="awareness">Awareness</button>
-      <button data-page="quiz">Quiz</button>
-      <button data-page="incident">Incident Guidance</button>
-      <button data-page="playbooks">Playbooks</button>
-      <button data-page="simulator">Phishing Simulator</button>
-      <button data-page="knowledge">Knowledge Base</button>
-    </nav>
-  </header>
+  <div class="layout">
 
-  <main id="app"></main>
+    <aside id="sidebar">
+      <div class="brand">
+        <span class="brand-icon">🛡️</span>
+        <div>
+          <div class="brand-name">CyberSafe Banking</div>
+          <div class="brand-tag">Learn · Stay Alert · Stay Safe</div>
+        </div>
+      </div>
 
-  <footer id="app-footer">
-    <p>Demo content only. Not real bank procedures.</p>
-  </footer>
+      <nav id="main-nav">
+        <button data-page="dashboard"><span class="nav-icon">🏠</span>Dashboard</button>
+        <button data-page="awareness"><span class="nav-icon">🎓</span>Cybersecurity Awareness</button>
+        <button data-page="quiz"><span class="nav-icon">📝</span>Knowledge Assessment</button>
+        <button data-page="incident"><span class="nav-icon">🚨</span>Incident Guidance</button>
+        <button data-page="playbooks"><span class="nav-icon">📘</span>Response Playbooks</button>
+        <button data-page="simulator"><span class="nav-icon">🎣</span>Phishing Simulator</button>
+        <button data-page="knowledge"><span class="nav-icon">📚</span>Knowledge Base</button>
+      </nav>
+
+      <div class="help-box">
+        <strong>🎧 Need help?</strong>
+        <p>Contact Information Security.</p>
+      </div>
+
+      <div class="sidebar-foot">🔒 Together for a more secure bank</div>
+    </aside>
+
+    <div id="content">
+      <div id="topbar">
+        <input type="text" id="global-search" class="top-search"
+               placeholder="Search for security topics, FAQs..."
+               aria-label="Search">
+        <div class="user-chip">
+          <span class="avatar">DU</span>
+          <span>Welcome, Demo User</span>
+        </div>
+      </div>
+
+      <main id="app"></main>
+
+      <footer id="app-footer">
+        <p>Demo content only. Not real bank procedures.</p>
+      </footer>
+    </div>
+
+  </div>
 
   <!-- 1. Data files first -->
   <script src="data/awareness.js"></script>
@@ -34,6 +64,7 @@
   <script src="data/playbooks.js"></script>
   <script src="data/simulator.js"></script>
   <script src="data/knowledge.js"></script>
+  <script src="data/tips.js"></script>
 
   <!-- 2. Logic files after the data -->
   <script src="js/incident-engine.js"></script>

@@ -35,11 +35,36 @@ function renderPlaceholder(title) {
 }
 
 function renderDashboard() {
+  // Pick a tip that changes each day
+  const dayNumber = Math.floor(Date.now() / 86400000);
+  const tip = TIPS[dayNumber % TIPS.length];
+
   app.innerHTML =
-    '<div class="card">' +
-    "<h2>Welcome to CyberSafe Banking</h2>" +
-    "<p>Learn how to spot cyber threats, test your knowledge, " +
-    "and find out what to do if something goes wrong.</p>" +
+    '<div class="hero">' +
+      '<div class="hero-icon">🛡️</div>' +
+      "<div>" +
+        "<h2>Welcome to CyberSafe Banking!</h2>" +
+        "<p>Your go-to resource for cybersecurity awareness, " +
+        "guidance and incident support.</p>" +
+      "</div>" +
+      '<div class="hero-side">✅ Stay informed.<br>Stay vigilant.</div>' +
+    "</div>" +
+
+    '<div class="stat-row">' +
+      '<div class="stat-card" data-goto="awareness"><span class="stat-icon">📖</span>' +
+        "<div><strong>" + AWARENESS.length + "</strong><small>Learning topics</small></div></div>" +
+      '<div class="stat-card" data-goto="quiz"><span class="stat-icon">✅</span>' +
+        "<div><strong>" + QUIZZES.length + "</strong><small>Quizzes available</small></div></div>" +
+      '<div class="stat-card" data-goto="incident"><span class="stat-icon">🚨</span>' +
+        "<div><strong>" + INCIDENTS.length + "</strong><small>Incident categories</small></div></div>" +
+      '<div class="stat-card" data-goto="playbooks"><span class="stat-icon">📘</span>' +
+        "<div><strong>" + PLAYBOOKS.length + "</strong><small>Response playbooks</small></div></div>" +
+    "</div>" +
+
+    '<div class="card" style="border-color: var(--danger);">' +
+    "<h3>Something just happened?</h3>" +
+    "<p>Get step-by-step help right now.</p>" +
+    '<button class="btn" data-goto="incident">Get incident guidance</button>' +
     "</div>" +
 
     '<div class="card-grid">' +
@@ -54,24 +79,28 @@ function renderDashboard() {
         '<button class="btn" data-goto="quiz">Open</button>' +
       "</div>" +
       '<div class="card">' +
-        "<h3>Incident Guidance</h3>" +
-        "<p>Not sure what happened? Get step-by-step help.</p>" +
-        '<button class="btn" data-goto="incident">Open</button>' +
+        "<h3>Phishing Simulator</h3>" +
+        "<p>Practise spotting fake emails.</p>" +
+        '<button class="btn" data-goto="simulator">Open</button>' +
       "</div>" +
       '<div class="card">' +
         "<h3>Response Playbooks</h3>" +
         "<p>Browse response steps for common incidents.</p>" +
         '<button class="btn" data-goto="playbooks">Open</button>' +
       "</div>" +
+      '<div class="card">' +
+        "<h3>Knowledge Base</h3>" +
+        "<p>Search FAQs and reporting guidance.</p>" +
+        '<button class="btn" data-goto="knowledge">Open</button>' +
+      "</div>" +
     "</div>" +
 
     '<div class="card">' +
-    "<h3>Security tip</h3>" +
-    "<p>Never share your password or OTP with anyone, " +
-    "even if they claim to be from IT support.</p>" +
+    "<h3>Security tip of the day</h3>" +
+    "<p>" + tip + "</p>" +
     "</div>";
 
-  // Make the "Open" buttons on the cards work
+  // Make the buttons on the cards work
   app.querySelectorAll("[data-goto]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       showPage(btn.dataset.goto);

@@ -1,5 +1,6 @@
 // Checks that every "next" points to a node that exists.
 // Problems are listed in the browser console.
+let incidentPath = [];
 function validateIncidents() {
   INCIDENTS.forEach(function (inc) {
     if (!inc.nodes[inc.startNode]) {
@@ -42,6 +43,7 @@ function renderIncidentPage() {
   app.querySelectorAll("[data-incident]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       const inc = INCIDENTS.find(function (i) { return i.id === btn.dataset.incident; });
+      incidentPath = [];
       renderNode(inc, inc.startNode);
     });
   });
