@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CyberSafe Banking</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header id="app-header">
+    <h1>Jean CyberSafe Banking</h1>
+    <nav id="main-nav">
+      <button data-page="dashboard">Dashboard</button>
+      <button data-page="awareness">Awareness</button>
+      <button data-page="quiz">Quiz</button>
+      <button data-page="incident">Incident Guidance</button>
+      <button data-page="playbooks">Playbooks</button>
+      <button data-page="simulator">Phishing Simulator</button>
+      <button data-page="knowledge">Knowledge Base</button>
+    </nav>
+  </header>
+
+  <main id="app"></main>
+
+  <footer id="app-footer">
+    <p>Demo content only. Not real bank procedures.</p>
+  </footer>
+
+  <!-- 1. Data files first -->
+  <script src="data/awareness.js"></script>
+  <script src="data/quiz.js"></script>
+  <script src="data/incidents.js"></script>
+  <script src="data/playbooks.js"></script>
+  <script src="data/simulator.js"></script>
+  <script src="data/knowledge.js"></script>
+
+  <!-- 2. Logic files after the data -->
+  <script src="js/incident-engine.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>
