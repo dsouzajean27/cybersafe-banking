@@ -118,8 +118,6 @@ const PLAYBOOKS = [
     ],
     escalation: "Contact the security team immediately if the device held confidential or customer information. (Demo contact details only.)"
   },
-      escalation: "Contact the security team immediately if the device held confidential or customer information. (Demo contact details only.)"
-  },
 
   {
     id: "password",

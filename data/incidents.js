@@ -362,6 +362,339 @@ const INCIDENTS = [
         playbookId: "lost-device"
       }
     }
+    },
+
+  {
+    id: "password",
+    title: "Password compromise",
+    icon: "🔑",
+    description: "You think your password has been exposed or guessed.",
+    startNode: "q1",
+    nodes: {
+      q1: {
+        type: "question",
+        text: "How may your password have been exposed?",
+        options: [
+          { label: "I typed it into a suspicious page or gave it to someone", next: "out_pw_given" },
+          { label: "I reused it on another site that was breached", next: "out_pw_breach" },
+          { label: "Someone may have seen me type it or found it written down", next: "out_pw_seen" }
+        ]
+      },
+
+      out_pw_given: {
+        type: "outcome",
+        classification: "Password given to an unauthorised party",
+        severity: "high",
+        immediateActions: [
+          "Change the password immediately from a trusted device.",
+          "Contact the security team immediately."
+        ],
+        dos: [
+          "Change the same password anywhere else you used it.",
+          "Check your account for activity you do not recognise."
+        ],
+        donts: [
+          "Do not wait to see if anything happens.",
+          "Do not enter the old password on any other page."
+        ],
+        reportChecklist: ["Which account", "Who or what received the password", "When it happened"],
+        escalate: true,
+        playbookId: "password"
+      },
+
+      out_pw_breach: {
+        type: "outcome",
+        classification: "Password exposed through reuse on another site",
+        severity: "medium",
+        immediateActions: [
+          "Change the password on every account that used it.",
+          "Turn on multi-factor authentication."
+        ],
+        dos: [
+          "Use a different long passphrase for each account.",
+          "Report it through the approved channel."
+        ],
+        donts: [
+          "Do not keep using the old password anywhere.",
+          "Do not make a small change such as adding a number."
+        ],
+        reportChecklist: ["Which accounts used the password", "Which site was breached", "When you found out"],
+        escalate: false,
+        playbookId: "password"
+      },
+
+      out_pw_seen: {
+        type: "outcome",
+        classification: "Password possibly seen by another person",
+        severity: "low",
+        immediateActions: [
+          "Change the password as a precaution.",
+          "Destroy any written copy."
+        ],
+        dos: [
+          "Choose a new passphrase that is long and unique.",
+          "Check recent account activity."
+        ],
+        donts: [
+          "Do not write passwords on sticky notes or under keyboards.",
+          "Do not assume it is safe because nothing looks wrong."
+        ],
+        reportChecklist: ["Which account", "Who may have seen it", "When it happened"],
+        escalate: false,
+        playbookId: "password"
+      }
+    }
+  },
+
+  {
+    id: "data-exposure",
+    title: "Confidential information exposure",
+    icon: "📄",
+    description: "Confidential or customer information may have reached the wrong person.",
+    startNode: "q1",
+    nodes: {
+      q1: {
+        type: "question",
+        text: "What happened?",
+        options: [
+          { label: "I sent an email or file to the wrong person", next: "q2" },
+          { label: "I shared a file or link with too many people", next: "q2" },
+          { label: "I left documents or a screen where others could see them", next: "out_data_physical" }
+        ]
+      },
+      q2: {
+        type: "question",
+        text: "Does it include customer details, account information or anything marked confidential?",
+        options: [
+          { label: "Yes, or I am not sure", next: "out_data_sensitive" },
+          { label: "No, it was general information", next: "out_data_minor" }
+        ]
+      },
+
+      out_data_sensitive: {
+        type: "outcome",
+        classification: "Sensitive information sent or shared in error",
+        severity: "high",
+        immediateActions: [
+          "Stop sharing or sending the information.",
+          "Contact the security team immediately."
+        ],
+        dos: [
+          "Note what was shared, with whom, and when.",
+          "Only ask the recipient to delete it if the security team agrees."
+        ],
+        donts: [
+          "Do not send more messages about it to the wrong recipient.",
+          "Do not delete the original message, because it is evidence."
+        ],
+        reportChecklist: ["What information was shared", "Who received it", "When it happened", "How it was sent"],
+        escalate: true,
+        playbookId: "data-exposure"
+      },
+
+      out_data_minor: {
+        type: "outcome",
+        classification: "Non-sensitive information shared in error",
+        severity: "low",
+        immediateActions: [
+          "Stop sharing the information.",
+          "Report it through the approved channel."
+        ],
+        dos: [
+          "Note what was shared and with whom.",
+          "Check the file or link permissions."
+        ],
+        donts: [
+          "Do not assume it is harmless without checking.",
+          "Do not hide the mistake."
+        ],
+        reportChecklist: ["What was shared", "Who received it", "When it happened"],
+        escalate: false,
+        playbookId: "data-exposure"
+      },
+
+      out_data_physical: {
+        type: "outcome",
+        classification: "Information left visible or unattended",
+        severity: "low",
+        immediateActions: [
+          "Secure the documents or lock your screen now.",
+          "Report it if the information was confidential."
+        ],
+        dos: [
+          "Lock your screen every time you leave your desk.",
+          "Keep confidential papers in a locked drawer."
+        ],
+        donts: [
+          "Do not leave printouts on printers or desks.",
+          "Do not discuss confidential matters in public areas."
+        ],
+        reportChecklist: ["What was left visible", "Where", "For how long"],
+        escalate: false,
+        playbookId: "data-exposure"
+      }
+    }
+  },
+
+  {
+    id: "usb",
+    title: "Unknown USB / Removable media",
+    icon: "💾",
+    description: "You found, were given, or plugged in an unknown USB drive.",
+    startNode: "q1",
+    nodes: {
+      q1: {
+        type: "question",
+        text: "What happened?",
+        options: [
+          { label: "I found a drive and have not plugged it in", next: "out_usb_found" },
+          { label: "I plugged an unknown drive into a work computer", next: "out_usb_plugged" },
+          { label: "Someone asked me to open or copy files from a drive I do not know", next: "out_usb_request" }
+        ]
+      },
+
+      out_usb_found: {
+        type: "outcome",
+        classification: "Unknown USB drive found, not used",
+        severity: "low",
+        immediateActions: [
+          "Do not plug it into any computer.",
+          "Hand it to the security team."
+        ],
+        dos: [
+          "Note where and when you found it.",
+          "Report it through the approved channel."
+        ],
+        donts: [
+          "Do not plug it in to find the owner.",
+          "Do not take it home or use it on a personal device."
+        ],
+        reportChecklist: ["Where you found it", "When you found it", "Any labels on the drive"],
+        escalate: false,
+        playbookId: "usb"
+      },
+
+      out_usb_plugged: {
+        type: "outcome",
+        classification: "Unknown USB drive connected to a work computer",
+        severity: "high",
+        immediateActions: [
+          "Disconnect the computer from the network.",
+          "Do not open any files on the drive.",
+          "Contact the security team immediately."
+        ],
+        dos: [
+          "Leave the drive where it is, or hand it over unopened.",
+          "Note what happened after you plugged it in."
+        ],
+        donts: [
+          "Do not try to clean the computer yourself.",
+          "Do not plug the drive into another device."
+        ],
+        reportChecklist: ["Where the drive came from", "Time you plugged it in", "What appeared on screen", "Computer used"],
+        escalate: true,
+        playbookId: "usb"
+      },
+
+      out_usb_request: {
+        type: "outcome",
+        classification: "Suspicious request involving removable media",
+        severity: "medium",
+        immediateActions: [
+          "Do not use the drive.",
+          "Report the request to the security team."
+        ],
+        dos: [
+          "Note who asked and what they said.",
+          "Verify the request through a known contact."
+        ],
+        donts: [
+          "Do not open or copy files from the drive.",
+          "Do not argue with or confront the person."
+        ],
+        reportChecklist: ["Who asked", "What they asked for", "When and where", "Description of the drive"],
+        escalate: false,
+        playbookId: "usb"
+      }
+    }
+  },
+
+  {
+    id: "other",
+    title: "Other security concerns",
+    icon: "⚠️",
+    description: "Something suspicious that does not fit the other categories.",
+    startNode: "q1",
+    nodes: {
+      q1: {
+        type: "question",
+        text: "Which is closest to what you noticed?",
+        options: [
+          { label: "A call, message or visitor asking for information or access", next: "out_other_social" },
+          { label: "An unfamiliar person or device in a restricted area", next: "out_other_physical" },
+          { label: "Something else, or I am not sure", next: "out_other_general" }
+        ]
+      },
+
+      out_other_social: {
+        type: "outcome",
+        classification: "Suspected social engineering attempt",
+        severity: "medium",
+        immediateActions: [
+          "Do not give out any information or access.",
+          "End the conversation politely."
+        ],
+        dos: [
+          "Note who they claimed to be and what they asked for.",
+          "Report it through the approved channel."
+        ],
+        donts: [
+          "Do not share passwords, OTPs or customer details.",
+          "Do not trust a caller just because they sound confident."
+        ],
+        reportChecklist: ["How they contacted you", "Who they claimed to be", "What they asked for", "Time and date"],
+        escalate: false
+      },
+
+      out_other_physical: {
+        type: "outcome",
+        classification: "Unfamiliar person or device in a restricted area",
+        severity: "medium",
+        immediateActions: [
+          "Do not confront the person.",
+          "Alert the security team or security desk."
+        ],
+        dos: [
+          "Note what the person or device looked like.",
+          "Note the exact location and time."
+        ],
+        donts: [
+          "Do not let anyone follow you through a secured door.",
+          "Do not touch or move an unknown device."
+        ],
+        reportChecklist: ["Exact location", "Time", "Description of the person or device"],
+        escalate: true
+      },
+
+      out_other_general: {
+        type: "outcome",
+        classification: "Unclassified security concern",
+        severity: "low",
+        immediateActions: [
+          "Report it through the approved channel.",
+          "Describe what you noticed in plain words."
+        ],
+        dos: [
+          "Write down what you saw and when.",
+          "Keep any messages or screenshots."
+        ],
+        donts: [
+          "Do not wait until you are certain.",
+          "Do not investigate it yourself."
+        ],
+        reportChecklist: ["What you noticed", "When it happened", "Any messages or screenshots"],
+        escalate: false
+      }
+    }
   }
-];
-   
+]; 
